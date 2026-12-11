@@ -27,8 +27,16 @@ if ! command -v keytool >/dev/null 2>&1; then
     exit 1
 fi
 
+rand_hex() {
+    if command -v openssl >/dev/null 2>&1; then
+        openssl rand -hex 16
+    else
+        od -An -N16 -tx1 /dev/urandom | tr -d ' \n'
+    fi
+}
+
 ALIAS="${ALIAS:-loja}"
-STORE_PASS="$(openssl rand -hex 16)"
+STORE_PASS="$(rand_hex)"
 KEY_PASS="$STORE_PASS"
 
 keytool -genkeypair \
