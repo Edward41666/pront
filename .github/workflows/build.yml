@@ -39,14 +39,24 @@ jobs:
       - name: Prepare signing key
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
         run: |
-          if [ -n "$SIGNING_KEY" ]; then
-            echo "$SIGNING_KEY" | base64 -d > signingkey.jks
-            echo "Assinando com a chave do secret SIGNING_KEY."
-          else
+          if [ -z "$SIGNING_KEY" ]; then
             echo "::warning::Secret SIGNING_KEY não configurado — build sairá com assinatura debug."
-            echo "::warning::Rode tools/setup_signing.sh e configure os secrets para permitir atualizações."
+            echo "::warning::O Mihon atual recusa instalar extensões que não casem com a chave do repositório."
+            echo "::warning::Rode tools/setup_signing.sh e configure os 4 secrets antes de usar a loja."
+            exit 0
           fi
+          echo "$SIGNING_KEY" | base64 -d > signingkey.jks
+          fingerprint=$(keytool -list -v -keystore signingkey.jks -storepass "$KEY_STORE_PASSWORD" -alias "$ALIAS" \
+            | sed -n 's/^.*SHA256: //p' | head -n1 | tr -d ':' | tr 'A-F' 'a-f')
+          if [ -z "$fingerprint" ]; then
+            echo "::error::Não consegui extrair o SHA-256 do keystore. Confira ALIAS e KEY_STORE_PASSWORD."
+            exit 1
+          fi
+          echo "SIGNING_KEY_FINGERPRINT=$fingerprint" >> "$GITHUB_ENV"
+          echo "Assinando com a chave do secret SIGNING_KEY (SHA-256 $fingerprint)."
 
       - name: Build extensions
         env:

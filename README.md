@@ -18,10 +18,10 @@ https://SEU_USUARIO.github.io/ptbr-extensions/index.min.json
 2. Envie o conteúdo desta pasta para a branch `main`.
 3. Em **Settings → Actions → General**, permita a execução de workflows.
 4. Em **Settings → Pages**, defina **Source: GitHub Actions**.
-5. (Recomendado) configure a assinatura, veja a seção abaixo.
+5. Configure a assinatura — **obrigatório**, veja a seção abaixo.
 6. Faça um push na `main` e acompanhe a aba **Actions**. No fim do workflow, a loja está no ar.
 
-Sem o secret de assinatura o build usa a chave debug do runner: os APKs instalam, mas **cada build tem uma assinatura diferente** e as atualizações são recusadas pelo Android. Gere a chave antes do primeiro build de verdade.
+Sem a chave de assinatura o build usa o debug keystore do runner: cada execução gera uma assinatura diferente e o Mihon **recusa a instalação** — o app valida o SHA-256 do certificado do APK contra o `signingKeyFingerprint` do `repo.json`. Gere a chave antes do primeiro build de verdade.
 
 ### Assinatura estável
 
@@ -38,6 +38,8 @@ O script gera `signingkey.jks` (fora do controle de versão) e imprime os 4 secr
 | `KEY_STORE_PASSWORD` | senha do keystore |
 | `KEY_PASSWORD` | senha da chave |
 
+O workflow extrai o SHA-256 do certificado direto do keystore e o `tools/publish_store.py` grava em `repo.json`. Para builds locais, exporte `SIGNING_KEY_FINGERPRINT` (hex minúsculo, sem dois-pontos) ou deixe `signingkey.jks`, `ALIAS` e `KEY_STORE_PASSWORD` no ambiente que o script lê com `keytool`.
+
 Faça backup do `signingkey.jks`. Trocar a chave quebra as atualizações já instaladas.
 
 ## 2. Usar no Mihon
@@ -47,7 +49,7 @@ Faça backup do `signingkey.jks`. Trocar a chave quebra as atualizações já in
 3. Cole `https://SEU_USUARIO.github.io/ptbr-extensions/index.min.json`.
 4. Abra a listagem de extensões, instale as que quiser.
 
-O índice é o `index.min.json` (formato legado, aceito pelo Mihon e pelos forks). Por ser um repositório sem `signingKey` no índice, o Mihon pode pedir confirmação de confiança na primeira instalação — é esperado em repositórios pessoais.
+O Mihon novo busca o `index.min.json` e, em seguida, o `repo.json` (metadados + fingerprint da chave). O index.min.json é o formato legado, ainda aceito pelo Mihon e pelos forks; a instalação só é liberada se o APK estiver assinado com a chave cujo SHA-256 está no `repo.json`. Se o fingerprint não bater, o app mostra o erro "Extension isn't signed with the key of ...".
 
 ## 3. Fontes incluídas
 
@@ -115,10 +117,12 @@ lib/                           # utilitários compartilhados
 lib-multisrc/                  # temas base (madara, zeistmanga, aurora, ...)
 core/ stub/ compiler/          # runtime, API e gerador de código das extensões
 common/                        # manifesto/proguard compartilhados
-tools/publish_store.py         # monta index.min.json + APKs + página
+tools/publish_store.py         # monta index.min.json, repo.json, ícones e APKs
 tools/setup_signing.sh         # keystore de assinatura
 .github/workflows/build.yml    # CI: compila, publica no Pages
 ```
+
+O Pages serve `public/` com `index.min.json`, `repo.json`, `apk/` e `icon/`. O `repo.json` carrega o nome da loja e o SHA-256 do certificado de assinatura; é ele que o Mihon usa para validar cada APK.
 
 O build usa: Gradle 9.9, AGP 9.5, Kotlin 2.4, Java 25 (configurado no workflow).
 
