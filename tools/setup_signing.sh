@@ -42,9 +42,12 @@ keytool -genkeypair \
     -dname "CN=PT-BR Extension Store, O=PT-BR Extension Store, C=BR"
 
 B64="$(base64 < signingkey.jks | tr -d '\n')"
+FP="$(keytool -list -v -keystore signingkey.jks -storepass "$STORE_PASS" -alias "$ALIAS" \
+    | sed -n 's/^.*SHA256: //p' | head -n1 | tr -d ':' | tr 'A-F' 'a-f')"
 
 echo
 echo "Keystore gerado: $(pwd)/signingkey.jks"
+echo "Fingerprint SHA-256: $FP"
 echo
 echo "Configure estes 4 secrets em GitHub -> Settings -> Secrets and variables -> Actions:"
 echo
