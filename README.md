@@ -49,7 +49,7 @@ Faça backup do `signingkey.jks`. Trocar a chave quebra as atualizações já in
 3. Cole `https://SEU_USUARIO.github.io/ptbr-extensions/index.min.json`.
 4. Abra a listagem de extensões, instale as que quiser.
 
-O Mihon novo busca o `index.min.json` e, em seguida, o `repo.json` (metadados + fingerprint da chave). O index.min.json é o formato legado, ainda aceito pelo Mihon e pelos forks; a instalação só é liberada se o APK estiver assinado com a chave cujo SHA-256 está no `repo.json`. Se o fingerprint não bater, o app mostra o erro "Extension isn't signed with the key of ...".
+O Mihon novo busca o `index.min.json` e, em seguida, o `repo.json` (metadados + fingerprint da chave). O index.min.json é o formato legado, ainda aceito pelo Mihon e pelos forks; a instalação só é liberada se o APK estiver assinado com a chave cujo SHA-256 está no `repo.json`. Se o fingerprint não bater, o app mostra o erro "Extension isn't signed with the key of ...". O formato foi conferido contra o código-fonte do Mihon v0.19.9 (repo.json + index legado) e v0.21.3 (validação de assinatura na instalação).
 
 ## 3. Fontes incluídas
 
