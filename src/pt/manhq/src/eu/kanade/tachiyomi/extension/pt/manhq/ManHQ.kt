@@ -130,7 +130,7 @@ abstract class ManHQ : KeiSource() {
                 .addQueryParameter("limit", PAGE_SIZE.toString())
                 .build()
 
-            val response = client.newCall(getRequest(searchUrl, headers)).execute()
+            val response = client.newCall(getRequest(searchUrl.toString(), headers)).execute()
             val searchDto = response.parseAs<ManHQSearchResponseDto>()
 
             var items = searchDto.items

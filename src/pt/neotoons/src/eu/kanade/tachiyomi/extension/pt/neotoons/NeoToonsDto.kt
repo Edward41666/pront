@@ -113,7 +113,7 @@ fun MangaDto.toSManga(baseUrl: String): SManga = SManga.create().apply {
 }
 
 fun ChapterDto.toSChapter(mangaSlug: String): SChapter = SChapter.create().apply {
-    val numStr = chapterNumber.trim()
+    val numStr = this@toSChapter.chapterNumber.trim()
     val cleanTitle = title?.trim()?.takeIf { it.isNotBlank() }
     name = when {
         cleanTitle != null && cleanTitle.contains(numStr) -> cleanTitle

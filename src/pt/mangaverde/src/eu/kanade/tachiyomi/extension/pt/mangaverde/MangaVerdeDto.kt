@@ -103,8 +103,8 @@ fun MangaVerdeMangaDto.toMangaDetails(): SManga = SManga.create().apply {
     this.url = "/manga/$slug"
     this.title = this@toMangaDetails.title.trim()
     this.thumbnailUrl = cleanCoverUrl(coverUrl)
-    this.author = author?.trim()?.ifEmpty { null }
-    this.artist = artist?.trim()?.ifEmpty { null }
+    this.author = this@toMangaDetails.author?.trim()?.ifEmpty { null }
+    this.artist = this@toMangaDetails.artist?.trim()?.ifEmpty { null }
     this.description = buildString {
         if (!this@toMangaDetails.description.isNullOrBlank()) {
             append(this@toMangaDetails.description.trim())
@@ -152,8 +152,8 @@ fun MangaVerdeMangaDto.toMangaDetails(): SManga = SManga.create().apply {
 
 fun MangaVerdeChapterDto.toSChapter(): SChapter = SChapter.create().apply {
     this.url = "/api/chapters/${id ?: ""}"
-    this.name = cleanChapterName(chapterNumber, chapterTitle)
-    this.chapterNumber = chapterNumber?.toFloat() ?: -1f
+    this.name = cleanChapterName(this@toSChapter.chapterNumber, chapterTitle)
+    this.chapterNumber = this@toSChapter.chapterNumber?.toFloat() ?: -1f
     this.dateUpload = parseIsoDate(releaseDate ?: createdAt)
 }
 
