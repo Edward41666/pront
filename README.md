@@ -1,11 +1,11 @@
 # Loja de Extensões PT-BR
 
-Repositório de extensões em português para **Mihon** (e forks do Tachiyomi), no formato de repositório de extensões do app. Inclui 22 fontes brasileiras e publica sozinho via GitHub Actions + GitHub Pages.
+Repositório de extensões em português para **Mihon** (e forks do Tachiyomi), no formato de repositório de extensões do app. Reúne **31 fontes pt-BR**: as 22 da loja original e **9 exclusivas que não existem no keiyoushi**, como complemento ao catálogo dele. Publica sozinho via GitHub Actions + GitHub Pages.
 
-**URL do repositório depois do deploy:**
+**URL do repositório:**
 
 ```
-https://SEU_USUARIO.github.io/ptbr-extensions/index.min.json
+https://edward41666.github.io/pront/index.min.json
 ```
 
 É essa URL que você cola no Mihon.
@@ -44,33 +44,44 @@ Faça backup do `signingkey.jks`. Trocar a chave quebra as atualizações já in
 
 ## 2. Usar no Mihon
 
-1. **Mais → Configurações → Navegar → Extensões**.
-2. Toque em **Repositórios** → **+**.
-3. Cole `https://SEU_USUARIO.github.io/ptbr-extensions/index.min.json`.
+1. **Mais → Configurações → Navegar → Lojas de extensões**.
+2. Toque em **+**.
+3. Cole `https://edward41666.github.io/pront/index.min.json` (precisa terminar em `/index.min.json`).
 4. Abra a listagem de extensões, instale as que quiser.
 
 O Mihon novo busca o `index.min.json` e, em seguida, o `repo.json` (metadados + fingerprint da chave). O index.min.json é o formato legado, ainda aceito pelo Mihon e pelos forks; a instalação só é liberada se o APK estiver assinado com a chave cujo SHA-256 está no `repo.json`. Se o fingerprint não bater, o app mostra o erro "Extension isn't signed with the key of ...". O formato foi conferido contra o código-fonte do Mihon v0.19.9 (repo.json + index legado) e v0.21.3 (validação de assinatura na instalação).
 
-## 3. Fontes incluídas
+## 3. Fontes incluídas (31)
+
+As 9 últimas linhas marcadas com **†** são exclusivas desta loja — não estão no keiyoushi.
 
 | Extensão | Site | Motor |
 |---|---|---|
+| AuraToons **†** | auratoons.com | dedicada |
 | Blitz Toons | blitztoons.com | dedicada |
 | BRScans | brscans.vercel.app | dedicada |
 | Duo Scans | duoscanlators.blogspot.com | zeistmanga |
 | Fleur Blanche | squadxfbs.com | madara |
 | FlowerManga.net | flowermangas.net | madara |
 | GALAX Scans | galaxscanlator.blogspot.com | zeistmanga |
+| GoMangas **†** | gomangas.com | dedicada |
 | Hipertoon | hipertoon.com | hiper |
 | HQ Now! | hq-now.com | dedicada |
 | Leitor de Mangas | leitordemangas.com | aurora |
 | Leitura Manga | leituramanga.net | dedicada |
 | Ler 999 | ler999.blogspot.com | zeistmanga |
+| Ler Mangá Online **†** | lermangaonline.com.br | dedicada |
+| ManHQ **†** | manhq.com.br | dedicada |
 | Manga Livre.to | mangalivre.to | madara |
 | Manga NXY | manganyx.com | aurora |
+| Manga Online TV **†** | mangaonline.tv | dedicada |
+| Mangá Verde **†** | mangaverde.net | dedicada |
+| NeoToons **†** | neotoons.com.br | dedicada |
 | OneReader | onereader.net | dedicada |
+| Reino Mangá **†** | reinomanga.com.br | dedicada |
 | Lura Toon | luratoons.net | dedicada |
 | Saikai Scan | housesaikai.net | dedicada |
+| Suki Mangás **†** | sukimangas.com | dedicada |
 | SuperHQ | superhq.net | dedicada |
 | TaimuMangas | beta.taimumangas.com | dedicada |
 | Tia Manhwa | tiamanhwa.com | madara |
@@ -80,7 +91,7 @@ O Mihon novo busca o `index.min.json` e, em seguida, o `repo.json` (metadados + 
 
 Todas são `pt-BR`. Extensões marcadas como `MIXED` no metadata saem como seguras no índice legado; use `python3 tools/publish_store.py --mixed-nsfw` se quiser marcá-las como NSFW.
 
-O código das extensões foi derivado de [keiyoushi/extensions-source](https://github.com/keiyoushi/extensions-source) (commit `845bdca`, Apache-2.0) e continua sob a mesma licença. Créditos no `NOTICE`.
+O código das extensões foi derivado de [keiyoushi/extensions-source](https://github.com/keiyoushi/extensions-source) (commit `845bdca`, Apache-2.0) e das 9 fontes novas de [Jhoorodre/seanime-provider](https://github.com/Jhoorodre/seanime-provider) (fork de awerkori/fonte-extensoes, Apache-2.0), e continua sob a mesma licença. Créditos no `NOTICE`.
 
 ## 4. Adicionar uma fonte nova
 
