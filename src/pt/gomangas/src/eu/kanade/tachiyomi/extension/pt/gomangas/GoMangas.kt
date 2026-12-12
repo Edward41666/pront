@@ -1,11 +1,11 @@
 package eu.kanade.tachiyomi.extension.pt.gomangas
 
 import eu.kanade.tachiyomi.source.model.FilterList
-import eu.kanade.tachiyomi.source.model.MangasPage
-import eu.kanade.tachiyomi.source.model.Page
-import eu.kanade.tachiyomi.source.model.SChapter
-import eu.kanade.tachiyomi.source.model.SManga
-import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import keiyoushi.source.model.MangasPage
+import keiyoushi.source.model.Page
+import keiyoushi.source.model.SChapter
+import keiyoushi.source.model.SManga
+import keiyoushi.source.model.SMangaUpdate
 import keiyoushi.annotation.Source
 import keiyoushi.network.get
 import keiyoushi.network.rateLimit
@@ -194,7 +194,7 @@ abstract class GoMangas : KeiSource() {
         this.description = descMeta?.ifEmpty { null }
 
         // Resolve cover: preserve valid catalog cover or extract real illustrated cover; NEVER use opengraph-image
-        this.thumbnail_url = extractMangaCover(doc, manga, html)
+        this.thumbnailUrl = extractMangaCover(doc, manga, html)
 
         var parsedAuthor: String? = null
         val parsedGenres = mutableListOf<String>()
@@ -232,11 +232,11 @@ abstract class GoMangas : KeiSource() {
         this.genre = parsedGenres.distinct().joinToString(", ").ifEmpty { null }
 
         this.status = when {
-            html.contains("Em andamento") -> SManga.ONGOING
-            html.contains("Completo") -> SManga.COMPLETED
-            html.contains("Hiato") -> SManga.ON_HIATUS
-            html.contains("Cancelado") -> SManga.CANCELLED
-            else -> SManga.UNKNOWN
+            html.contains("Em andamento") -> SManga.Status.ONGOING
+            html.contains("Completo") -> SManga.Status.COMPLETED
+            html.contains("Hiato") -> SManga.Status.ON_HIATUS
+            html.contains("Cancelado") -> SManga.Status.CANCELLED
+            else -> SManga.Status.UNKNOWN
         }
     }
 
@@ -292,8 +292,8 @@ abstract class GoMangas : KeiSource() {
                     SChapter.create().apply {
                         this.url = href
                         this.name = chapterName
-                        this.chapter_number = chapterNum
-                        this.date_upload = uploadDate
+                        this.chapterNumber = chapterNum
+                        this.dateUpload = uploadDate
                     },
                 )
             }
@@ -360,7 +360,7 @@ internal fun parseCardElement(element: Element, baseUrl: String): SManga = SMang
     this.title = element.selectFirst("h3")?.text()?.trim()
         ?: element.selectFirst("img")?.attr("alt")?.removePrefix("Capa de ")?.trim()
         ?: ""
-    this.thumbnail_url = extractCoverUrl(element)
+    this.thumbnailUrl = extractCoverUrl(element)
 }
 
 internal fun extractCoverUrl(element: Element): String {
@@ -409,7 +409,7 @@ internal fun isValidCoverUrl(url: String?): Boolean {
         lower.endsWith(".avif")
 }
 
-internal fun extractMangaCover(doc: Document, manga: SManga, html: String): String? = extractMangaCover(doc, manga.url, manga.thumbnail_url, html)
+internal fun extractMangaCover(doc: Document, manga: SManga, html: String): String? = extractMangaCover(doc, manga.url, manga.thumbnailUrl, html)
 
 internal fun extractMangaCover(doc: Document, mangaUrl: String, existingThumbnail: String?, html: String): String? {
     if (isValidCoverUrl(existingThumbnail)) {
