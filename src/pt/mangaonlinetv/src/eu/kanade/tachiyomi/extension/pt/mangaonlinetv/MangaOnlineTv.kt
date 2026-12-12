@@ -20,13 +20,14 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.time.Instant
+import keiyoushi.network.Fetch
 
 @Source
 abstract class MangaOnlineTv : KeiSource() {
 
     override suspend fun getPopularMangaList(page: Int): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
-        val document = client.get(baseUrl).asJsoup()
+        val document = client.get(baseUrl, Fetch.DOCUMENT).asJsoup()
         val mangas = document.select("[data-mo-ranking-panel='week'] .mo-ranking-item")
             .mapNotNull(::parseRankingManga)
             .distinctBy(SManga::url)
@@ -35,7 +36,7 @@ abstract class MangaOnlineTv : KeiSource() {
 
     override suspend fun getLatestMangaList(page: Int): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
-        val document = client.get(baseUrl).asJsoup()
+        val document = client.get(baseUrl, Fetch.DOCUMENT).asJsoup()
         val mangas = document.select(".mo-latest-panel .mo-manga-card")
             .mapNotNull(::parseLatestManga)
             .distinctBy(SManga::url)
@@ -45,14 +46,15 @@ abstract class MangaOnlineTv : KeiSource() {
     override suspend fun getSearchMangaList(page: Int, query: String, filters: FilterList): MangasPage {
         val genre = filters.firstInstanceOrNull<GenreFilter>()?.selectedValue
         val document = when {
-            genre != null -> client.get("$baseUrl/genero/$genre/${if (page == 1) "" else "page/$page/"}").asJsoup()
+            genre != null -> client.get("$baseUrl/genero/$genre/${if (page == 1) "" else "page/$page/"}", Fetch.DOCUMENT).asJsoup()
             query.isNotEmpty() -> client.get(
                 "$baseUrl/${if (page == 1) "" else "page/$page/"}".toHttpUrl().newBuilder()
                     .addQueryParameter("s", query)
                     .addQueryParameter("post_type", "wp-manga")
                     .build(),
+                Fetch.DOCUMENT,
             ).asJsoup()
-            else -> client.get("$baseUrl/manga/${if (page == 1) "" else "page/$page/"}").asJsoup()
+            else -> client.get("$baseUrl/manga/${if (page == 1) "" else "page/$page/"}", Fetch.DOCUMENT).asJsoup()
         }
         val selector = if (genre != null || query.isEmpty()) ".mo-archive-card" else ".c-tabs-item__content"
         val mangas = document.select(selector).mapNotNull(::parseMangaCard).distinctBy(SManga::url)
@@ -73,14 +75,14 @@ abstract class MangaOnlineTv : KeiSource() {
         fetchDetails: Boolean,
         fetchChapters: Boolean,
     ): SMangaUpdate = coroutineScope {
-        val document = client.get(getMangaUrl(manga)).asJsoup()
+        val document = client.get(getMangaUrl(manga), Fetch.DOCUMENT).asJsoup()
         val details = if (fetchDetails) async { parseDetails(document, manga.url) } else null
         val chapterList = if (fetchChapters) async { parseChapters(document) } else null
         SMangaUpdate(details?.await() ?: manga, chapterList?.await() ?: chapters)
     }
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
-        val document = client.get(getChapterUrl(chapter)).asJsoup()
+        val document = client.get(getChapterUrl(chapter), Fetch.DOCUMENT).asJsoup()
         val script = document.selectFirst("script#chapter_preloaded_images")?.data()
             ?: error("O leitor não retornou as imagens do capítulo.")
         val urls = IMAGE_URL_REGEX.findAll(script).map { it.value.replace("\\/", "/") }.toList()

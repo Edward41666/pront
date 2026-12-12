@@ -23,6 +23,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.min
+import keiyoushi.network.Fetch
 
 private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 private const val PAGE_SIZE = 24
@@ -66,7 +67,7 @@ abstract class SukiMangas : KeiSource() {
             return currentCache
         }
 
-        val response = client.get("$baseUrl/api/mangas", headers = headers)
+        val response = client.get("$baseUrl/api/mangas", headers = headers, fetch = Fetch.XHR)
         val catalogDto = json.decodeFromString<SukiMangasCatalogDto>(response.body.string())
         cachedCatalog = catalogDto.mangas
         lastCatalogFetch = now
@@ -254,7 +255,7 @@ abstract class SukiMangas : KeiSource() {
         fetchChapters: Boolean,
     ): SMangaUpdate {
         val mangaId = extractMangaId(manga.url)
-        val response = client.get("$baseUrl/api/mangas/$mangaId", headers = headers)
+        val response = client.get("$baseUrl/api/mangas/$mangaId", headers = headers, fetch = Fetch.XHR)
         val detailsDto = json.decodeFromString<SukiMangasDetailsDto>(response.body.string())
         val mangaDto = detailsDto.manga ?: throw Exception("Obra não encontrada.")
 
@@ -303,7 +304,7 @@ abstract class SukiMangas : KeiSource() {
         val mangaId = uri.queryParameter("id") ?: chapterUrl.substringAfter("id=").substringBefore("&")
         val chapterId = uri.queryParameter("ch") ?: chapterUrl.substringAfter("ch=").substringBefore("&")
 
-        val response = client.get("$baseUrl/api/mangas/$mangaId", headers = headers)
+        val response = client.get("$baseUrl/api/mangas/$mangaId", headers = headers, fetch = Fetch.XHR)
         val detailsDto = json.decodeFromString<SukiMangasDetailsDto>(response.body.string())
         val mangaDto = detailsDto.manga ?: throw Exception("Obra não encontrada.")
 

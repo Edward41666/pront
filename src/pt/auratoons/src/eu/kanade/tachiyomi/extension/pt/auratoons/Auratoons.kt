@@ -18,6 +18,7 @@ import kotlinx.serialization.json.put
 import okhttp3.HttpUrl
 import org.jsoup.nodes.Element
 import java.time.Instant
+import keiyoushi.network.Fetch
 
 @Source
 abstract class Auratoons : KeiSource() {
@@ -25,7 +26,7 @@ abstract class Auratoons : KeiSource() {
 
     override suspend fun getLatestMangaList(page: Int): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
-        val doc = client.get(baseUrl).asJsoup()
+        val doc = client.get(baseUrl, Fetch.DOCUMENT).asJsoup()
         val latest = doc.select("section")
             .firstOrNull { it.selectFirst("h2")?.text()?.trim() == "ÚLTIMAS ATUALIZAÇÕES" }
             ?.select("article:has(a[href^=/manga/])")
@@ -41,7 +42,7 @@ abstract class Auratoons : KeiSource() {
 
     private suspend fun home(page: Int, sectionTitle: String): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
-        val doc = client.get(baseUrl).asJsoup()
+        val doc = client.get(baseUrl, Fetch.DOCUMENT).asJsoup()
         return MangasPage(
             doc.selectFirst("section:has(h2:contains($sectionTitle))")
                 ?.select("a[href^=/manga/]:has(img[alt])")
@@ -54,7 +55,7 @@ abstract class Auratoons : KeiSource() {
 
     override suspend fun getSearchMangaList(page: Int, query: String, filters: FilterList): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
-        val all = client.get(baseUrl).asJsoup().select("a[href^=/manga/]:has(img[alt])")
+        val all = client.get(baseUrl, Fetch.DOCUMENT).asJsoup().select("a[href^=/manga/]:has(img[alt])")
             .mapNotNull(::toManga)
             .distinctBy { it.url }
             .filter { it.title.contains(query, true) }
@@ -62,7 +63,7 @@ abstract class Auratoons : KeiSource() {
     }
     override suspend fun getMangaByUrl(url: HttpUrl) = SManga.create().apply { this.url = url.encodedPath }
     override suspend fun getMangaUpdate(manga: SManga, chapters: List<SChapter>, fetchDetails: Boolean, fetchChapters: Boolean): SMangaUpdate {
-        val doc = client.get("$baseUrl${manga.url}").asJsoup()
+        val doc = client.get("$baseUrl${manga.url}", Fetch.DOCUMENT).asJsoup()
         val details = manga.apply {
             title = doc.selectFirst("h1")?.text().orEmpty()
             thumbnail_url = doc.select("img").firstOrNull { it.attr("alt") == title }?.attr("src")?.let(::absoluteUrl)
@@ -84,7 +85,7 @@ abstract class Auratoons : KeiSource() {
     }
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val id = chapter.memo["id"]?.jsonPrimitive?.content ?: chapter.url.substringAfterLast('/')
-        val dto = client.get("$baseUrl/api/nxtoons/chapter-pages?chapterId=$id").parseAs<PagesDto>()
+        val dto = client.get("$baseUrl/api/nxtoons/chapter-pages?chapterId=$id", Fetch.XHR).parseAs<PagesDto>()
         return dto.urls.mapIndexed { i, url -> Page(i, imageUrl = "$baseUrl$url") }
     }
     override fun getMangaUrl(manga: SManga) = "$baseUrl${manga.url}"

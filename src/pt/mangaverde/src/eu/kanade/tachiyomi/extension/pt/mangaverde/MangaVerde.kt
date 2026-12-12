@@ -22,6 +22,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import keiyoushi.network.Fetch
 
 private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 private const val PAGE_LIMIT = 24
@@ -75,7 +76,7 @@ abstract class MangaVerde :
             }
         }.build()
 
-        val response = client.get(url, headers = headers)
+        val response = client.get(url, headers = headers, fetch = Fetch.XHR)
         val listDto = json.decodeFromString<MangaVerdeListDto>(response.body.string())
         val mangas = listDto.mangas.map { it.toSManga() }
         val hasNextPage = listDto.page < listDto.totalPages
@@ -96,7 +97,7 @@ abstract class MangaVerde :
             }
         }.build()
 
-        val response = client.get(url, headers = headers)
+        val response = client.get(url, headers = headers, fetch = Fetch.XHR)
         val listDto = json.decodeFromString<MangaVerdeListDto>(response.body.string())
         val mangas = listDto.mangas.map { it.toSManga() }
         val hasNextPage = listDto.page < listDto.totalPages
@@ -117,7 +118,7 @@ abstract class MangaVerde :
             applyFilters(this, filters, showNsfwPref())
         }.build()
 
-        val response = client.get(url, headers = headers)
+        val response = client.get(url, headers = headers, fetch = Fetch.XHR)
         val listDto = json.decodeFromString<MangaVerdeListDto>(response.body.string())
         val mangas = listDto.mangas.map { it.toSManga() }
         val hasNextPage = listDto.page < listDto.totalPages
@@ -217,7 +218,7 @@ abstract class MangaVerde :
     ): SMangaUpdate {
         val slug = manga.url.substringAfter("/manga/").substringBefore("/").trim()
         val fullUrl = "$baseUrl/api/mangas/$slug"
-        val response = client.get(fullUrl, headers = headers)
+        val response = client.get(fullUrl, headers = headers, fetch = Fetch.XHR)
         val body = response.body.string()
         val mangaDto = json.decodeFromString<MangaVerdeMangaDto>(body)
 
@@ -244,7 +245,7 @@ abstract class MangaVerde :
             "$baseUrl${if (chapterUrl.startsWith("/")) "" else "/"}$chapterUrl"
         }
 
-        val response = client.get(fullUrl, headers = headers)
+        val response = client.get(fullUrl, headers = headers, fetch = Fetch.XHR)
         val body = response.body.string()
         val detailDto = json.decodeFromString<MangaVerdeChapterDetailDto>(body)
 
@@ -264,7 +265,7 @@ abstract class MangaVerde :
     override val supportsFilterFetching: Boolean get() = true
 
     override suspend fun fetchFilterData(): JsonElement {
-        val response = client.get("$baseUrl/api/genres?lang=$API_LANG", headers = headers)
+        val response = client.get("$baseUrl/api/genres?lang=$API_LANG", headers = headers, fetch = Fetch.XHR)
         return json.parseToJsonElement(response.body.string())
     }
 

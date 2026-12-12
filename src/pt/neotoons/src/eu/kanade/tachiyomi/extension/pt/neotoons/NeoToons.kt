@@ -19,6 +19,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.jsoup.Jsoup
+import keiyoushi.network.Fetch
 
 private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 private const val PAGE_LIMIT = 24
@@ -61,7 +62,7 @@ abstract class NeoToons : KeiSource() {
             .addQueryParameter("sortBy", "views")
             .build()
 
-        val dto = client.get(url, headers = apiHeaders).parseAs<MangaPageDto>()
+        val dto = client.get(url, headers = apiHeaders, fetch = Fetch.XHR).parseAs<MangaPageDto>()
         val mangas = dto.items
             .filterNot { it.isTextNovel() }
             .map { it.toSManga(baseUrl) }
@@ -79,7 +80,7 @@ abstract class NeoToons : KeiSource() {
             .addQueryParameter("sortBy", "newest")
             .build()
 
-        val dto = client.get(url, headers = apiHeaders).parseAs<MangaPageDto>()
+        val dto = client.get(url, headers = apiHeaders, fetch = Fetch.XHR).parseAs<MangaPageDto>()
         val mangas = dto.items
             .filterNot { it.isTextNovel() }
             .map { it.toSManga(baseUrl) }
@@ -127,7 +128,7 @@ abstract class NeoToons : KeiSource() {
 
         url.addQueryParameter("sortBy", sortBy)
 
-        val dto = client.get(url.build(), headers = apiHeaders).parseAs<MangaPageDto>()
+        val dto = client.get(url.build(), headers = apiHeaders, fetch = Fetch.XHR).parseAs<MangaPageDto>()
         val mangas = dto.items
             .filterNot { it.isTextNovel() }
             .map { it.toSManga(baseUrl) }
@@ -144,7 +145,7 @@ abstract class NeoToons : KeiSource() {
         val slug = path.substringAfter("/obras/").substringBefore("/").trim()
         if (slug.isEmpty()) return null
 
-        val dto = client.get("$apiUrl/mangas/$slug", headers = apiHeaders).parseAs<MangaDto>()
+        val dto = client.get("$apiUrl/mangas/$slug", headers = apiHeaders, fetch = Fetch.XHR).parseAs<MangaDto>()
         return dto.toSManga(baseUrl)
     }
 
@@ -157,7 +158,7 @@ abstract class NeoToons : KeiSource() {
         fetchChapters: Boolean,
     ): SMangaUpdate {
         val slug = manga.url.substringAfter("/obras/").substringBefore("/").trim()
-        val dto = client.get("$apiUrl/mangas/$slug", headers = apiHeaders).parseAs<MangaDto>()
+        val dto = client.get("$apiUrl/mangas/$slug", headers = apiHeaders, fetch = Fetch.XHR).parseAs<MangaDto>()
 
         val sManga = if (fetchDetails) dto.toSManga(baseUrl) else manga
         val chapterList = if (fetchChapters) {
@@ -182,7 +183,7 @@ abstract class NeoToons : KeiSource() {
         if (slug.isNotEmpty() && chapterNumber.isNotEmpty()) {
             try {
                 val readUrl = "$apiUrl/chapters/read/$slug/$chapterNumber"
-                val response = client.get(readUrl, headers = apiHeaders)
+                val response = client.get(readUrl, headers = apiHeaders, fetch = Fetch.XHR)
                 val dto = response.parseAs<ChapterReadResponseDto>()
                 val pages = dto.pages
                     .filter { it.imageUrl.isNotBlank() && !it.imageUrl.contains("/banners/") }

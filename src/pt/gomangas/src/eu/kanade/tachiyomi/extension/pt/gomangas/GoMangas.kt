@@ -22,6 +22,7 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.net.URLDecoder
+import keiyoushi.network.Fetch
 
 private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 private const val PAGE_LIMIT = 28
@@ -59,7 +60,7 @@ abstract class GoMangas : KeiSource() {
             .addQueryParameter("page", page.toString())
             .build()
 
-        val response = client.get(url, headers = headers)
+        val response = client.get(url, headers = headers, fetch = Fetch.DOCUMENT)
         val doc = Jsoup.parse(response.body.string(), baseUrl)
         return parseMangasPage(doc, page)
     }
@@ -72,7 +73,7 @@ abstract class GoMangas : KeiSource() {
             .addQueryParameter("page", page.toString())
             .build()
 
-        val response = client.get(url, headers = headers)
+        val response = client.get(url, headers = headers, fetch = Fetch.DOCUMENT)
         val doc = Jsoup.parse(response.body.string(), baseUrl)
         return parseMangasPage(doc, page)
     }
@@ -95,7 +96,7 @@ abstract class GoMangas : KeiSource() {
             }.build()
         }
 
-        val response = client.get(url, headers = headers)
+        val response = client.get(url, headers = headers, fetch = Fetch.DOCUMENT)
         val doc = Jsoup.parse(response.body.string(), baseUrl)
         return parseMangasPage(doc, page)
     }
@@ -172,7 +173,7 @@ abstract class GoMangas : KeiSource() {
         fetchChapters: Boolean,
     ): SMangaUpdate {
         val fullUrl = if (manga.url.startsWith("http")) manga.url else "$baseUrl${manga.url}"
-        val response = client.get(fullUrl, headers = headers)
+        val response = client.get(fullUrl, headers = headers, fetch = Fetch.DOCUMENT)
         val html = response.body.string()
         val doc = Jsoup.parse(html, fullUrl)
 
@@ -307,7 +308,7 @@ abstract class GoMangas : KeiSource() {
         val chapterUrl = chapter.url
         val fullUrl = if (chapterUrl.startsWith("http")) chapterUrl else "$baseUrl$chapterUrl"
 
-        val response = client.get(fullUrl, headers = headers)
+        val response = client.get(fullUrl, headers = headers, fetch = Fetch.DOCUMENT)
         val html = response.body.string()
 
         // 1. Primary: Extract from Next.js RSC JSON array
