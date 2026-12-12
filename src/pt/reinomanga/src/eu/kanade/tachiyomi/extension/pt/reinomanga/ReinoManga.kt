@@ -1,15 +1,15 @@
 package eu.kanade.tachiyomi.extension.pt.reinomanga
 
 import eu.kanade.tachiyomi.source.model.FilterList
+import keiyoushi.annotation.Source
+import keiyoushi.network.Fetch
+import keiyoushi.network.get
+import keiyoushi.source.KeiSource
 import keiyoushi.source.model.MangasPage
 import keiyoushi.source.model.Page
 import keiyoushi.source.model.SChapter
 import keiyoushi.source.model.SManga
 import keiyoushi.source.model.SMangaUpdate
-import keiyoushi.annotation.Source
-import keiyoushi.network.Fetch
-import keiyoushi.network.get
-import keiyoushi.source.KeiSource
 import keiyoushi.utils.MarkdownDescription
 import keiyoushi.utils.asJsoup
 import keiyoushi.utils.parseAs

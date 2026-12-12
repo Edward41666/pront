@@ -71,6 +71,7 @@ As 9 últimas linhas marcadas com **†** são exclusivas desta loja — não es
 | Leitura Manga | leituramanga.net | dedicada |
 | Ler 999 | ler999.blogspot.com | zeistmanga |
 | Ler Mangá Online **†** | lermangaonline.com.br | dedicada |
+| Lura Toon | luratoons.net | dedicada |
 | ManHQ **†** | manhq.com.br | dedicada |
 | Manga Livre.to | mangalivre.to | madara |
 | Manga NXY | manganyx.com | aurora |
@@ -79,7 +80,6 @@ As 9 últimas linhas marcadas com **†** são exclusivas desta loja — não es
 | NeoToons **†** | neotoons.com.br | dedicada |
 | OneReader | onereader.net | dedicada |
 | Reino Mangá **†** | reinomanga.com.br | dedicada |
-| Lura Toon | luratoons.net | dedicada |
 | Saikai Scan | housesaikai.net | dedicada |
 | Suki Mangás **†** | sukimangas.com | dedicada |
 | SuperHQ | superhq.net | dedicada |

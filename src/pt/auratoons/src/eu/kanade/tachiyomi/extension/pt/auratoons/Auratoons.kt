@@ -1,14 +1,15 @@
 package eu.kanade.tachiyomi.extension.pt.auratoons
 
 import eu.kanade.tachiyomi.source.model.FilterList
+import keiyoushi.annotation.Source
+import keiyoushi.network.Fetch
+import keiyoushi.network.get
+import keiyoushi.source.KeiSource
 import keiyoushi.source.model.MangasPage
 import keiyoushi.source.model.Page
 import keiyoushi.source.model.SChapter
 import keiyoushi.source.model.SManga
 import keiyoushi.source.model.SMangaUpdate
-import keiyoushi.annotation.Source
-import keiyoushi.network.get
-import keiyoushi.source.KeiSource
 import keiyoushi.utils.asJsoup
 import keiyoushi.utils.parseAs
 import kotlinx.serialization.Serializable
@@ -18,7 +19,6 @@ import kotlinx.serialization.json.put
 import okhttp3.HttpUrl
 import org.jsoup.nodes.Element
 import java.time.Instant
-import keiyoushi.network.Fetch
 
 @Source
 abstract class Auratoons : KeiSource() {

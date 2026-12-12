@@ -2,14 +2,14 @@ package eu.kanade.tachiyomi.extension.pt.manhq
 
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
+import keiyoushi.annotation.Source
+import keiyoushi.network.rateLimit
+import keiyoushi.source.KeiSource
 import keiyoushi.source.model.MangasPage
 import keiyoushi.source.model.Page
 import keiyoushi.source.model.SChapter
 import keiyoushi.source.model.SManga
 import keiyoushi.source.model.SMangaUpdate
-import keiyoushi.annotation.Source
-import keiyoushi.network.rateLimit
-import keiyoushi.source.KeiSource
 import keiyoushi.utils.parseAs
 import okhttp3.Headers
 import okhttp3.HttpUrl
@@ -23,8 +23,7 @@ private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleW
 private const val PAGE_SIZE = 24
 private const val CACHE_LIFETIME_MS = 60_000L
 
-private fun GET(url: String, headers: Headers): Request =
-    Request.Builder().url(url).headers(headers).build()
+private fun getRequest(url: String, headers: Headers): Request = Request.Builder().url(url).headers(headers).build()
 
 @Source
 abstract class ManHQ : KeiSource() {
@@ -48,7 +47,7 @@ abstract class ManHQ : KeiSource() {
 
     override fun getImageRequest(page: Page): Request {
         val imageUrl = page.imageUrl ?: return super.getImageRequest(page)
-        return GET(
+        return getRequest(
             imageUrl,
             headers.newBuilder()
                 .set("Referer", "$baseUrl/")
@@ -64,7 +63,7 @@ abstract class ManHQ : KeiSource() {
             return currentCache
         }
 
-        val response = client.newCall(GET("$apiUrl/catalog/series?limit=100", headers)).execute()
+        val response = client.newCall(getRequest("$apiUrl/catalog/series?limit=100", headers)).execute()
         val catalogDto = response.parseAs<ManHQCatalogDto>()
         cachedCatalog = catalogDto.items
         lastCatalogFetch = now
@@ -78,7 +77,7 @@ abstract class ManHQ : KeiSource() {
             return MangasPage(emptyList(), hasNextPage = false)
         }
 
-        val response = client.newCall(GET("$apiUrl/discover/popular?limit=50", headers)).execute()
+        val response = client.newCall(getRequest("$apiUrl/discover/popular?limit=50", headers)).execute()
         val popularList = response.parseAs<List<ManHQSeriesDto>>()
 
         val mangas = popularList.map { toSManga(it) }
@@ -131,7 +130,7 @@ abstract class ManHQ : KeiSource() {
                 .addQueryParameter("limit", PAGE_SIZE.toString())
                 .build()
 
-            val response = client.newCall(GET(searchUrl, headers)).execute()
+            val response = client.newCall(getRequest(searchUrl, headers)).execute()
             val searchDto = response.parseAs<ManHQSearchResponseDto>()
 
             var items = searchDto.items
@@ -250,7 +249,7 @@ abstract class ManHQ : KeiSource() {
         fetchChapters: Boolean,
     ): SMangaUpdate {
         val seriesId = manga.url.removePrefix("/serie/").substringBefore("/")
-        val response = client.newCall(GET("$apiUrl/series/$seriesId", headers)).execute()
+        val response = client.newCall(getRequest("$apiUrl/series/$seriesId", headers)).execute()
         val seriesDto = response.parseAs<ManHQSeriesDto>()
 
         val sManga = if (fetchDetails) {
@@ -293,7 +292,7 @@ abstract class ManHQ : KeiSource() {
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val chapterId = chapter.url.removePrefix("/read/").substringBefore("/")
-        val response = client.newCall(GET("$apiUrl/read/$chapterId/info", headers)).execute()
+        val response = client.newCall(getRequest("$apiUrl/read/$chapterId/info", headers)).execute()
         val chapterInfo = response.parseAs<ManHQChapterInfoDto>()
 
         if (chapterInfo.pageCount <= 0) {
